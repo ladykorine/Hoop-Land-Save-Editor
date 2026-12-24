@@ -1,4 +1,12 @@
-# Components of the Windows preview
+# Bundled components
+
+## Linux AppImage
+
+The editor uses the MIT license. The AppImage contains CPython 3.12.13 from [python-build-standalone](https://github.com/astral-sh/python-build-standalone/releases/tag/20260623), PySide6 and Qt 6.11.3, python-lz4 4.4.5, LZ4 and the [AppImage runtime](https://github.com/AppImage/type2-runtime/tree/fedfad5). The input hashes are in linux/sha256.txt.
+
+Run the AppImage with `--appimage-extract` in an empty folder to inspect the editor in `squashfs-root/usr/editor` and notices in `squashfs-root/usr/share/doc`. To test modified Qt libraries, replace compatible shared libraries and bindings under `usr/lib/python3.12/site-packages` in the extracted folder and run `./AppRun --check`. The Qt, Chromium and LZ4 references below apply to both packages.
+
+## Windows preview
 
 The original editor and launcher use the MIT license in LICENSE. The included runtime components keep their own terms. See the notices directory, runtime/LICENSE.txt and the distribution metadata in runtime. No game files, extracted game resources or save data are included.
 

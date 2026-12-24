@@ -1,5 +1,9 @@
 HOOP LAND SAVE EDITOR    |    Windows x64    |    Preview build
 
+Linux is the primary platform. Windows has not been play-tested with
+Hoop Land on a native Windows machine and is not formally supported.
+Test on a copy of your saves.
+
 Extract the entire ZIP to a folder where you can write files.
 Open HoopLandEditor.exe. Keep the editor and runtime folders beside it.
 No setup program, system Python or administrator access is needed.

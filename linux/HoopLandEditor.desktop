@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Hoop Land Season Editor
+Comment=Linux-first editor for Hoop Land season saves
+Exec=AppRun
+Icon=HoopLandEditor
+Terminal=false
+Categories=Game;SportsGame;

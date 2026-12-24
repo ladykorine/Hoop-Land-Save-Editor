@@ -1,0 +1,72 @@
+name: Linux AppImage
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['linux/**', 'editor/**', 'tests/**', 'requirements.txt', '.github/workflows/linux.yml']
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install desktop and build libraries
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends squashfs-tools binutils libnss3 libgbm1 libasound2t64 libxkbfile1 libxkbcommon-x11-0 libxcb-cursor0 libxcb-icccm4 libxcb-keysyms1 libxcb-shape0 libxtst6 libgl1 libegl1
+      - name: Build the AppImage
+        run: bash linux/build.sh
+      - name: Test the packaged editor offline
+        env:
+          QT_QPA_PLATFORM: offscreen
+          QT_QUICK_BACKEND: software
+          QTWEBENGINE_CHROMIUM_FLAGS: --disable-gpu
+        run: |
+          cd dist
+          sha256sum -c HoopLandEditor-x86_64.AppImage.sha256
+          ./HoopLandEditor-x86_64.AppImage --appimage-extract > /dev/null
+          squashfs-root/usr/bin/python3.12 -B ../tests/test_editor.py
+          ./HoopLandEditor-x86_64.AppImage --appimage-extract-and-run --check
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Linux-x86_64
+          path: dist/HoopLandEditor-x86_64.AppImage*
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
+  private-preview:
+    needs: build
+    if: github.event_name == 'push' && github.event.repository.private && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - uses: actions/download-artifact@v4
+        with:
+          name: Linux-x86_64
+          path: dist
+      - name: Attach a tested Linux preview when VERSION changes
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if git diff --quiet HEAD^ HEAD -- linux/VERSION; then exit 0; fi
+          version=$(cat linux/VERSION)
+          [[ "$version" =~ ^v[0-9]+\.[0-9]+\.[0-9]+-preview\.[0-9]+$ ]]
+          [[ "$(gh repo view --json visibility --jq .visibility)" == PRIVATE ]]
+          cd dist
+          sha256sum -c HoopLandEditor-x86_64.AppImage.sha256
+          gh release create "$version" --target "$GITHUB_SHA" --prerelease \
+            --title "Hoop Land Save Editor for Linux · $version" \
+            --notes-file ../linux/release.md HoopLandEditor-x86_64.AppImage HoopLandEditor-x86_64.AppImage.sha256
+          gh release view "$version" --json url,assets,isPrerelease
