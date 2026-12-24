@@ -94,3 +94,7 @@ After installing the Python dependencies, run `python tests/test_editor.py`. The
 
 - On x86-64 Linux, use Python 3.12, pip, Bash, curl, tar, binutils and squashfs-tools. Run `bash linux/build.sh` to create the AppImage and SHA-256 checksum in `dist/`. The script verifies downloaded inputs against [pinned hashes](linux/sha256.txt).
 - For the experimental Windows ZIP, install `ziglang==0.13.0` with pip and run `python windows/build.py`.
+
+## AI Disclosure
+
+Developed entirely with the use of OpenAI Astra 6.3. 
