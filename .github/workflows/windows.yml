@@ -1,0 +1,44 @@
+name: Windows portable build
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['editor/**', 'windows/**', 'tests/**', 'requirements.txt', '.github/workflows/windows.yml']
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-2022
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Package the editor
+        run: |
+          python -m pip install ziglang==0.13.0
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          python windows/build.py
+      - name: Test the extracted ZIP with its bundled Python and launcher
+        shell: pwsh
+        run: |
+          Expand-Archive dist/HoopLandEditor-Windows-x64.zip 'Test Folder'
+          $app = (Resolve-Path 'Test Folder/HoopLandEditor').Path
+          & "$app\runtime\python.exe" -I -B tests/test_editor.py
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $env:QTWEBENGINE_CHROMIUM_FLAGS = '--disable-gpu'
+          $env:QT_QUICK_BACKEND = 'software'
+          & "$app\runtime\python.exe" -I -B "$app\editor\launch.py" --check
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $process = Start-Process "$app\HoopLandEditor.exe" -ArgumentList '--check' -Wait -PassThru
+          exit $process.ExitCode
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Windows-x64-preview
+          path: dist/HoopLandEditor-Windows-x64.zip*
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7

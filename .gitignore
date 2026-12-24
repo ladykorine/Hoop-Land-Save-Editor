@@ -1,0 +1,20 @@
+/build/
+/dist/
+/data/
+/.venv/
+__pycache__/
+*.pyc
+*.AppImage
+*.zip
+*.bak
+*.exe
+*.dll
+*.pyd
+*.whl
+local-art-*.json
+cities.json
+countries.json
+*_LEAGUE_SAVE_FILE
+**/backups/
+**/Season Saves/
+**/Workshop Images/
